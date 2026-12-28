@@ -4,13 +4,29 @@ import { useState } from 'react'
 const b64e = (s: string) => { let r = ''; new TextEncoder().encode(s).forEach((c) => (r += String.fromCharCode(c))); return btoa(r) }
 const b64d = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.trim()), (c) => c.charCodeAt(0)))
 
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+   .replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+
+const unesc = (s: string) => {
+  const d = document.createElement('textarea')
+  d.innerHTML = s
+  return d.value
+}
+
 const TOOLS: Record<string, (s: string) => string> = {
   'json-formatter': (s) => JSON.stringify(JSON.parse(s), null, 2),
-  'json-minifier': (s) => JSON.stringify(JSON.parse(s)),
-  'base64-encode': b64e,
-  'base64-decode': b64d,
+  'json-minifier':  (s) => JSON.stringify(JSON.parse(s)),
+  'base64-encoder': b64e,
+  'base64-decoder': b64d,
   'word-counter': (s) =>
-    `كلمات: ${s.trim() ? s.trim().split(/\s+/).length : 0}\nأحرف: ${[...s].length}\nأسطر: ${s ? s.split('\n').length : 0}`,
+    `كلمات: ${s.trim() ? s.trim().split(/\\s+/).length : 0}\\nأحرف: ${[...s].length}\\nأسطر: ${s ? s.split('\\n').length : 0}`,
+  'remove-spaces': (s) => s.replace(/\\s+/g, ''),
+  'text-reverser': (s) => [...s].reverse().join(''),
+  'url-encoder':   (s) => encodeURIComponent(s),
+  'url-decoder':   (s) => decodeURIComponent(s),
+  'html-escape':   esc,
+  'html-unescape': unesc,
 }
 
 export default function ToolRunner({ slug }: { slug: string }) {
