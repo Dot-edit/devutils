@@ -5,16 +5,16 @@ import ToolRunner from '@/components/ToolRunner'
 
 const MSG: Record<string, string> = {
   upgrade_required: 'هذه الأداة متاحة ضمن الخطط المدفوعة.',
-  limit_reached: 'وصلت إلى الحد اليومي لخطتك. يتجدد غداً.',
+  limit_reached: 'وصلت إلى الحد الشهري لخطتك. يتجدد مع بداية الشهر القادم.',
   not_found: 'الأداة غير موجودة.',
 }
 
 export default async function ToolPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const sb = await supabaseServer()
-  // البوابة الحقيقية: القرار يُتخذ في قاعدة البيانات لا في الواجهة.
-  // ملاحظة: هنا يُحتسب الاستخدام عند فتح الأداة؛ الأدوات التي تعمل على الخادم تستدعي use_tool عند كل تشغيل.
-  const { data: verdict } = await sb.rpc('use_tool', { p_slug: slug })
+  // البوابة تقرأ فقط ولا تسجّل استخدامًا. التسجيل يحدث عند تشغيل الأداة فعليًا.
+  const { data: verdict, error: verdictErr } = await sb.rpc('check_tool_access', { p_slug: slug })
+  if (verdictErr) console.error('access check failed:', verdictErr)
   if (verdict === 'unauthenticated') redirect('/login')
   const { data: tool } = await sb.from('tools').select('name_ar').eq('slug', slug).maybeSingle()
 
