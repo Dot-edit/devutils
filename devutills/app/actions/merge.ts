@@ -16,15 +16,15 @@ export async function mergeWebFiles(input: Input): Promise<{ status: string; out
 
   let out = html
   if (css) {
-    const tag = `<style>\n${css.replace(/<\\/style/gi, '<\\\\/style')}\n</style>`
+    const tag = `<style>\n${css.replace(/<\/style/gi, '<\\/style')}\n</style>`
     out = out.replace(new RegExp(`<link\\b[^>]*href=["'](?:\\./)?${re(cssName)}["'][^>]*>`, 'gi'), '')
-    out = /<\\/head>/i.test(out) ? out.replace(/<\\/head>/i, () => `${tag}\n</head>`) : `${tag}\n${out}`
+    out = /<\/head>/i.test(out) ? out.replace(/<\/head>/i, () => `${tag}\n</head>`) : `${tag}\n${out}`
   }
   if (js) {
-    const tag = `<script>\n${js.replace(/<\\/script/gi, '<\\\\/script')}\n</script>`
+    const tag = `<script>\n${js.replace(/<\/script/gi, '<\\/script')}\n</script>`
     out = out.replace(new RegExp(`<script\\b[^>]*src=["'](?:\\./)?${re(jsName)}["'][^>]*>\\s*</script>`, 'gi'), '')
-    out = /<\\/body>/i.test(out)
-      ? out.replace(/<\\/body>(?![\\s\\S]*<\\/body>)/i, () => `${tag}\n</body>`)
+    out = /<\/body>/i.test(out)
+      ? out.replace(/<\/body>(?![\s\S]*<\/body>)/i, () => `${tag}\n</body>`)
       : `${out}\n${tag}`
   }
   return { status: 'ok', output: out }
