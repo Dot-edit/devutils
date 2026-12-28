@@ -7,8 +7,8 @@ const b64d = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.trim
 const TOOLS: Record<string, (s: string) => string> = {
   'json-formatter': (s) => JSON.stringify(JSON.parse(s), null, 2),
   'json-minifier': (s) => JSON.stringify(JSON.parse(s)),
-  'base64-encoder': b64e,
-  'base64-decoder': b64d,
+  'base64-encode': b64e,
+  'base64-decode': b64d,
   'word-counter': (s) =>
     `كلمات: ${s.trim() ? s.trim().split(/\s+/).length : 0}\nأحرف: ${[...s].length}\nأسطر: ${s ? s.split('\n').length : 0}`,
 }
