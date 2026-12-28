@@ -8,13 +8,23 @@ const DOMAIN_COLOR: Record<string, string> = {
 export default async function Home() {
   const sb = await supabaseServer()
   const { data: { user } } = await sb.auth.getUser()
-  const [{ data: tools }, { data: profile }, { data: sub }] = await Promise.all([
-    sb.from('tools').select('slug,name_ar,category,domains,min_plan').order('name_ar'),
-    sb.from('profiles').select('domain').eq('id', user!.id).maybeSingle(),
-    sb.from('subscriptions').select('plan_id').eq('user_id', user!.id)
-      .in('status', ['active', 'trialing']).limit(1).maybeSingle(),
-  ])
-  const mine = profile?.domain
+
+  const { data: tools, error: toolsErr } = await sb
+    .from('tools')
+    .select('slug,name_ar,category,domains')
+    .order('name_ar')
+
+  if (toolsErr) throw new Error(toolsErr.message)
+
+  const profile = user
+    ? (await sb.from('profiles').select('domain').eq('id', user.id).maybeSingle()).data
+    : null
+  const sub = user
+    ? (await sb.from('subscriptions').select('plan_id').eq('user_id', user.id)
+        .in('status', ['active', 'trialing']).limit(1).maybeSingle()).data
+    : null
+
+  const mine = profile?.domain ?? ''
   const sorted = [...(tools ?? [])].sort(
     (a, b) => Number(b.domains.includes(mine)) - Number(a.domains.includes(mine)))
 
@@ -31,7 +41,6 @@ export default async function Home() {
             <Link key={t.slug} href={`/tools/${t.slug}`} prefetch={false} className="card">
               <h2>{t.name_ar}</h2>
               <span className="badge" style={{ ['--c' as string]: DOMAIN_COLOR[t.domains[0]] }}>{t.category}</span>
-              {t.min_plan !== 'free' && <span className="muted">يتطلب خطة {t.min_plan}</span>}
             </Link>
           ))}
         </div>
