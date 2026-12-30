@@ -1,5 +1,5 @@
 'use server'
-import { consumeUse } from './usage'
+import { consumeUse } from '@/app/actions/usage'
 
 type Input = { html: string; css: string; js: string; cssName: string; jsName: string }
 const re = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
