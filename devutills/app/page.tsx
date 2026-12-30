@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { supabaseServer } from '@/lib/supabase/server'
-import { signOut } from '@/app/actions/auth'
 
 const DOMAIN_COLOR: Record<string, string> = {
   developer: 'var(--dev)', designer: 'var(--design)', cybersecurity: 'var(--sec)', entrepreneur: 'var(--biz)',
@@ -42,36 +41,23 @@ export default async function Home() {
     (a, b) => Number(b.domains.includes(domain)) - Number(a.domains.includes(domain)))
 
   return (
-    <>
-      <header className="topbar">
-        <strong>Devutills</strong>
-        {user ? (
-          <div className="actions">
-            <span className="badge" style={{ ['--c' as string]: PLAN_COLOR[plan] }}>{plan}</span>
-            <form action={signOut}><button className="btn ghost">خروج</button></form>
-          </div>
-        ) : (
-          <Link href="/login" className="btn">تسجيل الدخول</Link>
-        )}
-      </header>
-      <main className="page">
-        <h1>الأدوات</h1>
-        {user && (
-          <p className="muted">
-            استخدمت {used}{limit !== null && ` من ${limit}`} هذا الشهر ·{' '}
-            <Link href="/onboarding">{domain ? 'تغيير المجال' : 'حدّد مجالك'}</Link>
-          </p>
-        )}
-        <div className="grid">
-          {sorted.map((t) => (
-            <Link key={t.slug} href={`/tools/${t.slug}`} prefetch={false} className="card">
-              <h2>{t.name_ar}</h2>
-              <span className="badge" style={{ ['--c' as string]: DOMAIN_COLOR[t.domains[0]] }}>{t.category}</span>
-              {!allowed.has(t.slug) && <span className="muted">ضمن الخطط المدفوعة</span>}
-            </Link>
-          ))}
-        </div>
-      </main>
-    </>
+    <main className="page">
+      <h1>الأدوات</h1>
+      {user && (
+        <p className="muted">
+          استخدمت {used}{limit !== null && ` من ${limit}`} هذا الشهر ·{' '}
+          <Link href="/onboarding">{domain ? 'تغيير المجال' : 'حدّد مجالك'}</Link>
+        </p>
+      )}
+      <div className="grid">
+        {sorted.map((t) => (
+          <Link key={t.slug} href={`/tools/${t.slug}`} prefetch={false} className="card">
+            <h2>{t.name_ar}</h2>
+            <span className="badge" style={{ ['--c' as string]: DOMAIN_COLOR[t.domains[0]] }}>{t.category}</span>
+            {!allowed.has(t.slug) && <span className="muted">ضمن الخطط المدفوعة</span>}
+          </Link>
+        ))}
+      </div>
+    </main>
   )
 }
