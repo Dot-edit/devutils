@@ -1,6 +1,8 @@
 import './globals.css'
 import type { Metadata } from 'next'
 import { IBM_Plex_Sans_Arabic, Inter, JetBrains_Mono } from 'next/font/google'
+import { LangProvider } from '@/components/LangProvider'
+import { getLang } from '@/lib/lang'
 import AppHeader from '@/components/shell/AppHeader'
 
 const ar = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600'], variable: '--font-ar' })
@@ -12,12 +14,15 @@ export const metadata: Metadata = {
   description: 'أدوات المطورين والمصممين ورواد الأعمال في منصة واحدة',
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getLang()
   return (
-    <html lang="ar" dir="rtl" className={`${ar.variable} ${en.variable} ${mono.variable}`}>
+    <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} className={`${ar.variable} ${en.variable} ${mono.variable}`}>
       <body>
-        <AppHeader />
-        {children}
+        <LangProvider lang={lang}>
+          <AppHeader />
+          {children}
+        </LangProvider>
       </body>
     </html>
   )
