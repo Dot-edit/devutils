@@ -1,4 +1,3 @@
-import { plex } from '../../components/shell/font';
 import s from '../../components/shell/shell.module.css';
 
 const PLANS = [
@@ -9,7 +8,7 @@ const PLANS = [
 
 export default function UpgradePage() {
   return (
-    <main dir="rtl" className={`${s.root} ${s.page} ${plex.className}`}>
+    <main dir="rtl" className={`${s.root} ${s.page}`}>
       <h1 className={s.center}>ترقية الحساب</h1>
       <p className={s.center}>الدفع الإلكتروني غير مفعّل بعد. هذه مقارنة بين الخطط.</p>
       <div className={s.plans}>
