@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { useLang } from '@/components/LangProvider'
 import { mergeWebFiles } from '@/app/actions/merge'
 
 const MSG: Record<string, string> = {
@@ -15,12 +16,15 @@ export default function FilesMerger() {
   const [output, setOutput] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const { t } = useLang()
+  const EN: Record<string, string> = { unauthenticated: 'Sign in first.', upgrade_required: 'Coming soon in paid plans.', limit_reached: 'Monthly limit reached.', too_large: 'Files exceed 900 KB.' }
+  const msg = (k: string) => t(MSG[k] ?? 'تعذّر الدمج.', EN[k] ?? 'Merge failed.')
 
   async function run() {
     const { html, css, js } = files
     setError(''); setOutput('')
-    if (!html) return setError('اختر ملف HTML.')
-    if ([html, css, js].reduce((n, f) => n + (f?.size ?? 0), 0) > 900_000) return setError(MSG.too_large)
+    if (!html) return setError(t('اختر ملف HTML.', 'Choose an HTML file.'))
+    if ([html, css, js].reduce((n, f) => n + (f?.size ?? 0), 0) > 900_000) return setError(msg('too_large'))
     setBusy(true)
     try {
       const res = await mergeWebFiles({
@@ -28,8 +32,8 @@ export default function FilesMerger() {
         cssName: css?.name ?? '', jsName: js?.name ?? '',
       })
       if (res.status === 'ok') setOutput(res.output)
-      else setError(MSG[res.status] ?? 'تعذّر الدمج.')
-    } catch { setError('تعذّر الاتصال بالخادم.') }
+      else setError(msg(res.status))
+    } catch { setError(t('تعذّر الاتصال بالخادم.', 'Could not reach the server.')) }
     finally { setBusy(false) }
   }
 
@@ -43,13 +47,13 @@ export default function FilesMerger() {
   return (
     <div style={{ display: 'grid', gap: 12 }}>
       {FIELDS.map(([key, label, accept]) => (
-        <label key={key}>{label}
+        <label key={key}>{t(label, { html: 'HTML file', css: 'CSS file (optional)', js: 'JavaScript file (optional)' }[key]!)}
           <input type="file" accept={accept} onChange={(e) => { const f = e.target.files?.[0]; setFiles((p) => ({ ...p, [key]: f })) }} />
         </label>
       ))}
       <div className="actions">
-        <button className="btn" onClick={run} disabled={busy}>{busy ? 'جارٍ الدمج…' : 'دمج'}</button>
-        <button className="btn ghost" onClick={download} disabled={!output}>تنزيل الملف</button>
+        <button className="btn" onClick={run} disabled={busy}>{busy ? t('جارٍ الدمج…', 'Merging…') : t('دمج', 'Merge')}</button>
+        <button className="btn ghost" onClick={download} disabled={!output}>{t('تنزيل الملف', 'Download file')}</button>
         {error && <span className="err">{error}</span>}
       </div>
       {output && <pre dir="ltr" style={{ maxHeight: 300, overflow: 'auto' }}>{output}</pre>}
