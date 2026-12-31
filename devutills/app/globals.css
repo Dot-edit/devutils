@@ -1,4 +1,4 @@
-:root {
+ :root {
   --bg:#090A0D; --sidebar:#0F1117; --card:#151821; --menu:#1C202B; --hover:#232836;
   --t1:#F4F6FA; --t2:#CBD2E0; --t3:#8F99AC; --t4:#6E778B;
   --border:#232836; --accent:#4F46E5; --accent-h:#4338CA; --link:#818CF8;
@@ -59,3 +59,5 @@ pre { min-height: 280px; white-space: pre-wrap; overflow: auto; }
 .err { color: var(--err); font-size: 13px; }
 @media (max-width: 768px) { .split { grid-template-columns: 1fr; } .page { padding: 20px 16px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.btn.exit { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 24px; background: #2563EB; color: #fff; font-size: 15px; }
+.btn.exit:hover { background: #1D4ED8; }
