@@ -2,20 +2,25 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { createBrowserClient } from '@supabase/ssr';
-import { CATEGORIES, toolHref } from '../../lib/toolCategories';
-import { plex } from './font';
+import { useFormStatus } from 'react-dom';
+import { signOut } from '@/app/actions/signout';
 import s from './shell.module.css';
+
+export type ToolItem = { slug: string; name: string; category: string; paid: boolean };
+
+function LogoutButton() {
+  const { pending } = useFormStatus();
+  return <button type="submit" className={s.logout} disabled={pending}>{pending ? 'جارٍ الخروج…' : 'تسجيل الخروج'}</button>;
+}
 
 const line = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const };
 
-export default function SideDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function SideDrawer({ open, onClose, tools, loggedIn }: { open: boolean; onClose: () => void; tools: ToolItem[]; loggedIn: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState<string | null>(null);
   const [light, setLight] = useState(false);
   const [notice, setNotice] = useState('');
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const d = ref.current;
@@ -42,31 +47,19 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
     setLight(!light);
   }
 
-  async function logout() {
-    setBusy(true);
-    const supabase = createBrowserClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    );
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      setNotice('تعذّر تسجيل الخروج. حاول مرة أخرى.');
-      setBusy(false);
-    } else window.location.assign('/login');
-  }
-
   const q = query.trim().toLowerCase();
-  const results = CATEGORIES.map((c) => ({
-    ...c,
-    tools: !q || c.name.includes(q) ? c.tools : c.tools.filter(([, ar, en]) => `${ar} ${en}`.toLowerCase().includes(q)),
-  })).filter((c) => c.tools.length);
+  const groups = new Map<string, ToolItem[]>();
+  for (const tool of tools) {
+    if (q && !`${tool.category} ${tool.name} ${tool.slug.replace(/-/g, ' ')}`.toLowerCase().includes(q)) continue;
+    groups.set(tool.category, [...(groups.get(tool.category) ?? []), tool]);
+  }
 
   return (
     <dialog
       ref={ref}
       dir="rtl"
       aria-label="القائمة"
-      className={`${s.root} ${s.drawer} ${plex.className}`}
+      className={`${s.root} ${s.drawer}`}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
     >
@@ -90,33 +83,39 @@ export default function SideDrawer({ open, onClose }: { open: boolean; onClose: 
         </label>
 
         <nav className={s.list} aria-label="تصنيفات الأدوات">
-          {results.map((c) => {
-            const isOpen = !!q || expanded === c.id;
+          {Array.from(groups).map(([category, items]) => {
+            const isOpen = !!q || expanded === category;
             return (
-              <div key={c.id} className={s.category}>
-                <button type="button" aria-expanded={isOpen} onClick={() => setExpanded(isOpen ? null : c.id)}>
-                  <span>{c.name}</span><small>{c.tools.length}</small>
+              <div key={category} className={s.category}>
+                <button type="button" aria-expanded={isOpen} onClick={() => setExpanded(isOpen ? null : category)}>
+                  <span>{category}</span><small>{items.length}</small>
                 </button>
                 {isOpen && (
                   <ul>
-                    {c.tools.map(([slug, ar]) => (
-                      <li key={slug}><Link href={toolHref(slug)} onClick={onClose}>{ar}</Link></li>
+                    {items.map((tool) => (
+                      <li key={tool.slug}>
+                        <Link href={`/tools/${tool.slug}`} prefetch={false} onClick={onClose}>
+                          {tool.name}{tool.paid && <small> (مدفوعة)</small>}
+                        </Link>
+                      </li>
                     ))}
                   </ul>
                 )}
               </div>
             );
           })}
-          {!results.length && <p className={s.muted}>لا توجد أداة بهذا الاسم. جرّب كلمة أخرى.</p>}
+          {!groups.size && <p className={s.muted}>{q ? 'لا توجد أداة بهذا الاسم. جرّب كلمة أخرى.' : 'لا توجد أدوات للعرض. حدّث الصفحة.'}</p>}
         </nav>
 
         <p role="status" className={s.muted}>{notice}</p>
+        {loggedIn && (
         <div className={s.row}>
           <Link href="/onboarding" className={s.icon} onClick={onClose} aria-label="تغيير المجال" title="تغيير المجال">
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {...line}><circle cx="12" cy="12" r="3" /><circle cx="12" cy="12" r="7" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" /></svg>
           </Link>
-          <button type="button" className={s.logout} onClick={logout} disabled={busy}>{busy ? 'جارٍ الخروج…' : 'تسجيل الخروج'}</button>
+          <form action={signOut}><LogoutButton /></form>
         </div>
+        )}
       </div>
     </dialog>
   );
