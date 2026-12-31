@@ -10,6 +10,11 @@ const MSG: Record<string, string> = {
   too_large: 'مجموع الملفات يتجاوز 900 كيلوبايت.',
 }
 const FIELDS = [['html', 'ملف HTML', '.html,.htm'], ['css', 'ملف CSS (اختياري)', '.css'], ['js', 'ملف JavaScript (اختياري)', '.js']]
+const EN_FIELDS: Record<string, string> = {
+  html: 'HTML file',
+  css: 'CSS file (optional)',
+  js: 'JavaScript file (optional)',
+}
 
 export default function FilesMerger() {
   const [files, setFiles] = useState<Record<string, File | undefined>>({})
@@ -47,7 +52,7 @@ export default function FilesMerger() {
   return (
     <div style={{ display: 'grid', gap: 12 }}>
       {FIELDS.map(([key, label, accept]) => (
-        <label key={key}>{t(label, { html: 'HTML file', css: 'CSS file (optional)', js: 'JavaScript file (optional)' }[key]!)}
+        <label key={key}>{t(label, EN_FIELDS[key] ?? label)}
           <input type="file" accept={accept} onChange={(e) => { const f = e.target.files?.[0]; setFiles((p) => ({ ...p, [key]: f })) }} />
         </label>
       ))}
