@@ -1,29 +1,34 @@
-'use client';
+import { supabaseServer } from '@/lib/supabase/server';
+import HeaderClient from './HeaderClient';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useState } from 'react';
-import SideDrawer from './SideDrawer';
-import { plex } from './font';
-import s from './shell.module.css';
+export default async function AppHeader() {
+  const sb = await supabaseServer();
+  const { data: { user } } = await sb.auth.getUser();
 
-export default function AppHeader({ showUpgrade = true }: { showUpgrade?: boolean }) {
-  const [open, setOpen] = useState(false);
-  const path = usePathname();
-  if (path.startsWith('/login') || path.startsWith('/auth')) return null;
+  let plan = 'free';
+  let domain = '';
+  if (user) {
+    const [profile, sub] = await Promise.all([
+      sb.from('profiles').select('domain').eq('id', user.id).maybeSingle(),
+      sb.from('subscriptions').select('plan_id').eq('user_id', user.id)
+        .in('status', ['active', 'trialing', 'past_due']).limit(1).maybeSingle(),
+    ]);
+    for (const r of [profile, sub]) if (r.error) console.error(r.error.message);
+    domain = profile.data?.domain ?? '';
+    plan = sub.data?.plan_id ?? 'free';
+  }
 
-  return (
-    <>
-      <header dir="rtl" className={`${s.root} ${s.header} ${plex.className}`}>
-        <button type="button" className={s.icon} onClick={() => setOpen(true)} aria-label="فتح القائمة" aria-expanded={open}>
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
-            <circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" />
-          </svg>
-        </button>
-        <Link href="/" className={s.brand} dir="ltr">Devutills</Link>
-        {showUpgrade && !path.startsWith('/upgrade') && <Link href="/upgrade" className={s.cta}>ترقية الحساب</Link>}
-      </header>
-      <SideDrawer open={open} onClose={() => setOpen(false)} />
-    </>
-  );
+  // لا نرمي خطأ هنا: فشل الـ layout يُسقط الموقع كله
+  const [tools, access] = await Promise.all([
+    sb.from('tools').select('slug,name_ar,category,domains').order('name_ar'),
+    sb.from('plan_tools').select('tool_slug').eq('plan_id', plan),
+  ]);
+  for (const r of [tools, access]) if (r.error) console.error(r.error.message);
+
+  const allowed = new Set((access.data ?? []).map((r) => r.tool_slug));
+  const items = [...(tools.data ?? [])]
+    .sort((a, b) => Number(b.domains.includes(domain)) - Number(a.domains.includes(domain)))
+    .map((t) => ({ slug: t.slug, name: t.name_ar, category: t.category, paid: !allowed.has(t.slug) }));
+
+  return <HeaderClient tools={items} loggedIn={!!user} plan={plan} />;
 }
