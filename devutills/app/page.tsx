@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { supabaseServer } from '@/lib/supabase/server'
 import { getLang } from '@/lib/lang'
+import { categoryName } from '@/lib/i18n'
 
 const DOMAIN_COLOR: Record<string, string> = {
   developer: 'var(--dev)', designer: 'var(--design)', cybersecurity: 'var(--sec)', entrepreneur: 'var(--biz)',
@@ -48,7 +49,7 @@ export default async function Home() {
       <div className="grid">
         {sorted.map((tool) => <Link key={tool.slug} href={`/tools/${tool.slug}`} prefetch={false} className="card">
           <h2>{en ? tool.slug.split('-').map((part) => part.toUpperCase() === 'JSON' || part.toUpperCase() === 'URL' || part.toUpperCase() === 'HTML' ? part.toUpperCase() : part[0].toUpperCase() + part.slice(1)).join(' ') : tool.name_ar}</h2>
-          <span className="badge" style={{ ['--c' as string]: DOMAIN_COLOR[tool.domains[0]] }}>{en ? ({ developer: 'Developer', designer: 'Designer', cybersecurity: 'Cybersecurity', entrepreneur: 'Entrepreneur', other: 'Other' } as Record<string, string>)[tool.domains[0]] ?? tool.category : tool.category}</span>
+          <span className="badge" style={{ ['--c' as string]: DOMAIN_COLOR[tool.domains[0]] }}>{categoryName(lang, tool.slug, tool.category)}</span>
           {!allowed.has(tool.slug) && <span className="muted">{en ? 'Paid plans' : 'ضمن الخطط المدفوعة'}</span>}
         </Link>)}
       </div>
