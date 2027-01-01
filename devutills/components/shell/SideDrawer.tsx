@@ -6,6 +6,7 @@ import { useFormStatus } from 'react-dom';
 import { signOut } from '@/app/actions/signout';
 import s from './shell.module.css';
 import { useLang } from '@/components/LangProvider';
+import { categoryName, toolName } from '@/lib/i18n';
 
 export type ToolItem = { slug: string; name: string; category: string; paid: boolean };
 
@@ -78,8 +79,8 @@ export default function SideDrawer({ open, onClose, tools, loggedIn }: { open: b
           {Array.from(groups).map(([category, items]) => {
             const isOpen = !!q || expanded === category;
             return <div key={category} className={s.category}>
-              <button type="button" aria-expanded={isOpen} onClick={() => setExpanded(isOpen ? null : category)}><span>{category}</span><small>{items.length}</small></button>
-              {isOpen && <ul>{items.map((tool) => <li key={tool.slug}><Link href={`/tools/${tool.slug}`} prefetch={false} onClick={onClose}>{tool.name}{tool.paid && <small>{t(' (مدفوعة)', ' (Paid)')}</small>}</Link></li>)}</ul>}
+              <button type="button" aria-expanded={isOpen} onClick={() => setExpanded(isOpen ? null : category)}><span>{categoryName(lang, items[0]?.slug ?? '', category)}</span><small>{items.length}</small></button>
+              {isOpen && <ul>{items.map((tool) => <li key={tool.slug}><Link href={`/tools/${tool.slug}`} prefetch={false} onClick={onClose}}>{toolName(lang, tool.slug, tool.name)}{tool.paid && <small>{t(' (مدفوعة)', ' (Paid)')}</small>}</Link></li>)}</ul>}
             </div>;
           })}
           {!groups.size && <p className={s.muted}>{q ? t('لا توجد أداة بهذا الاسم. جرّب كلمة أخرى.', 'No tools found. Try another search.') : t('لا توجد أدوات للعرض. حدّث الصفحة.', 'No tools to display. Refresh the page.')}</p>}
