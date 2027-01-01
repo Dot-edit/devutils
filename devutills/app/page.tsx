@@ -44,7 +44,7 @@ export default async function Home() {
       <h1>{en ? 'Tools' : 'الأدوات'}</h1>
       {user && <p className="muted">
         {en ? `Used ${used}${limit !== null ? ` of ${limit}` : ''} this month · ` : `استخدمت ${used}${limit !== null ? ` من ${limit}` : ''} هذا الشهر · `}
-        <Link href="/settings">{en ? 'Settings' : 'الإعدادات'}</Link>
+        <Link href="/onboarding">{en ? 'Settings' : 'الإعدادات'}</Link>
       </p>}
       <div className="grid">
         {sorted.map((tool) => <Link key={tool.slug} href={`/tools/${tool.slug}`} prefetch={false} className="card">
