@@ -60,7 +60,6 @@ export default function SideDrawer({ open, onClose, tools, loggedIn }: { open: b
   return (
     <dialog ref={ref} dir={lang === 'ar' ? 'rtl' : 'ltr'} aria-label={t('القائمة', 'Menu')} className={`${s.root} ${s.drawer}`} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}>
       <div className={s.panel}>
-        <button type="button" className={s.srClose} onClick={onClose}>{t('إغلاق القائمة', 'Close menu')}</button>
         <div className={s.row}>
           <button type="button" className={s.icon} onClick={toggleTheme} aria-label={light ? t('الوضع الداكن', 'Dark mode') : t('الوضع الفاتح', 'Light mode')}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {...line}>
@@ -87,7 +86,7 @@ export default function SideDrawer({ open, onClose, tools, loggedIn }: { open: b
         </nav>
 
         {loggedIn && <div className={s.row}>
-          <Link href="/settings" className={s.icon} onClick={onClose} aria-label={t('الإعدادات', 'Settings')} title={t('الإعدادات', 'Settings')}>
+          <Link href="/onboarding" className={s.icon} onClick={onClose} aria-label={t('الإعدادات', 'Settings')} title={t('الإعدادات', 'Settings')}>
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" {...line}><circle cx="12" cy="12" r="3" /><circle cx="12" cy="12" r="7" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" /></svg>
           </Link>
           <form action={signOut}><LogoutButton /></form>
