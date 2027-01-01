@@ -20,7 +20,9 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
 
   return (
     <main className="page">
-      <Link href="/">← الأدوات</Link>
+      <Link href="/" className="btn exit" aria-label="العودة إلى صفحة الأدوات">
+        ← العودة إلى الأدوات
+      </Link>
       <h1>{tool?.name_ar ?? 'أداة'}</h1>
       {verdict === 'ok' ? <ToolRunner slug={slug} /> : <p className="err">{MSG[verdict as string] ?? 'تعذّر فتح الأداة.'}</p>}
     </main>
