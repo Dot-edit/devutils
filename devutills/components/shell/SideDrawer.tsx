@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { signOut } from '@/app/actions/signout';
 import s from './shell.module.css';
+import { useLang } from '@/components/LangProvider';
 
 export type ToolItem = { slug: string; name: string; category: string; paid: boolean };
 
@@ -21,6 +22,7 @@ export default function SideDrawer({ open, onClose, tools, loggedIn }: { open: b
   const [expanded, setExpanded] = useState<string | null>(null);
   const [light, setLight] = useState(false);
   const [notice, setNotice] = useState('');
+  const { lang, t, toggle } = useLang();
 
   useEffect(() => {
     const d = ref.current;
@@ -57,8 +59,8 @@ export default function SideDrawer({ open, onClose, tools, loggedIn }: { open: b
   return (
     <dialog
       ref={ref}
-      dir="rtl"
-      aria-label="القائمة"
+      dir={lang === 'ar' ? 'rtl' : 'ltr'}
+      aria-label={t('القائمة', 'Menu')}
       className={`${s.root} ${s.drawer}`}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
@@ -74,7 +76,7 @@ export default function SideDrawer({ open, onClose, tools, loggedIn }: { open: b
                 : <path d="M20 14.5A8.5 8.5 0 1 1 9.500 4a7 7 0 0 0 10.5 10.5Z" />}
             </svg>
           </button>
-          <button type="button" className={s.icon} dir="ltr" aria-label="اللغة الإنجليزية" onClick={() => setNotice('النسخة الإنجليزية قيد الإعداد.')}>EN</button>
+          <button type="button" className={s.icon} dir="ltr" aria-label={lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية'} onClick={() => { setNotice(''); toggle(); }}>{lang === 'ar' ? 'EN' : 'AR'}</button>
         </div>
 
         <label className={s.search}>
